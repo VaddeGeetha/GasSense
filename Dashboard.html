@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>GasSense Dashboard</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body { font-family: Arial; background: #f4f6f9; text-align: center; }
+
+        .card {
+            background: white;
+            margin: 15px auto;
+            padding: 20px;
+            border-radius: 10px;
+            width: 80%;
+            box-shadow: 0px 0px 10px rgba(0,0,0,0.1);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            width: 80%;
+            margin: auto;
+        }
+
+        .small-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0px 0px 8px rgba(0,0,0,0.1);
+        }
+
+        .value {
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .green { color: green; }
+        .red { color: red; }
+    </style>
+</head>
+
+<body>
+
+<h1>🚀 Welcome to GasSense</h1>
+
+<h2>Hello, {{ user.username }} 👋</h2>
+
+<p>Email: {{ user.email }}</p>
+
+<a href="/logout">
+    <button>Logout</button>
+</a>
+
+{% if alert %}
+<div style="
+    background:#ffe0e0;
+    color:#900;
+    padding:15px;
+    margin:20px;
+    border-radius:10px;
+    font-weight:bold;
+    text-align:center;
+">
+    {{ alert }}
+</div>
+{% endif %}
+
+<hr>
+
+
+<!-- NEW SEPARATE CARDS -->
+<div class="grid">
+
+    <div class="small-card">
+        <h3>📦 Remaining Gas</h3>
+        <div class="value">{{ remaining }} kg</div>
+    </div>
+
+    <div class="small-card">
+    <h3>📊 Gas Percentage</h3>
+
+    {% if percent > 30 %}
+        <div class="value green">{{ percent }} %</div>
+    {% else %}
+        <div class="value red">{{ percent }} %</div>
+    {% endif %}
+    </div>
+
+    <div class="small-card">
+        <h3>📉 Daily Usage</h3>
+        <div class="value">{{ daily }} kg/day</div>
+    </div>
+
+    <div class="small-card">
+        <h3>⏳ Days Left</h3>
+        <div class="value">{{ days_left }}</div>
+    </div>
+
+</div>
+
+<!-- EMPTY DATE -->
+<div class="card">
+    <h2>📅 Expected Empty Date</h2>
+    <p class="value">{{ empty_date }}</p>
+</div>
+
+<!-- STATUS -->
+<div class="card">
+    <h2>Status</h2>
+
+    {% if percent > 20 %}
+        <p class="green">🟢 SAFE</p>
+    {% else %}
+        <p class="red">🔴 LOW GAS</p>
+    {% endif %}
+</div>
+
+<!-- GRAPH -->
+<div class="card">
+    <h2>📊 Gas Usage Graph</h2>
+    <canvas id="chart"></canvas>
+</div>
+
+<!-- CHART -->
+<script>
+const labels = {{ labels|safe }};
+const data = {{ values|safe }};
+
+new Chart(document.getElementById("chart"), {
+    type: "line",
+    data: {
+        labels: labels,
+        datasets: [{
+            label: "Gas Weight",
+            data: data,
+            borderWidth: 2,
+            fill: false
+        }]
+    }
+});
+</script>
+
+</body>
+</html>
